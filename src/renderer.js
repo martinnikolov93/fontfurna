@@ -1147,6 +1147,75 @@ window.addEventListener('drop', (e) => {
 
 ipcRenderer.on('open-files', (e, files) => openFiles(files));
 
+// ---------------------------------------------------------------- updates (GitHub releases)
+
+let updateInfo = null;
+let updating = false;
+
+function showUpdate(info) {
+    updateInfo = info;
+    const btn = $('btnUpdate');
+    btn.classList.toggle('hidden', !info.available);
+    if (info.available && !updating) {
+        btn.textContent = `⬆ Update to ${info.latest}`;
+        btn.title = info.canInstall
+            ? `Fontfurna ${info.latest} is out (you have ${info.current}). Click to download it and restart.`
+            : `Fontfurna ${info.latest} is out (you have ${info.current}). Click to open the releases page.`;
+    }
+}
+
+async function checkForUpdates(manual) {
+    try {
+        const info = await ipcRenderer.invoke('update:check');
+        showUpdate(info);
+        if (manual) {
+            toast(info.available
+                ? `Fontfurna ${info.latest} is available (you have ${info.current}).`
+                : info.latest ? `You have the latest version (${info.current}).` : 'No release found on GitHub yet.');
+        }
+    } catch (err) {
+        if (manual) {
+            toast('Update check failed: ' + err.message, true);
+        }
+    }
+}
+
+$('appVersion').addEventListener('click', () => checkForUpdates(true));
+$('btnUpdate').addEventListener('click', async () => {
+    if (!updateInfo || updating) {
+        return;
+    }
+    if (!updateInfo.canInstall) {
+        ipcRenderer.invoke('update:page');
+        return;
+    }
+    if (!confirm(`Download Fontfurna ${updateInfo.latest} and restart?\n\nThe new exe replaces this one in the same folder.`)) {
+        return;
+    }
+    updating = true;
+    const btn = $('btnUpdate');
+    btn.disabled = true;
+    btn.textContent = 'Downloading…';
+    try {
+        await ipcRenderer.invoke('update:install');
+        btn.textContent = 'Restarting…';
+    } catch (err) {
+        updating = false;
+        btn.disabled = false;
+        showUpdate(updateInfo);
+        toast('Update failed: ' + err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''), true);
+    }
+});
+ipcRenderer.on('update:progress', (e, p) => {
+    if (updating) {
+        $('btnUpdate').textContent = p.percent >= 0 ? `Downloading ${p.percent}%` : `Downloading ${(p.received / 1048576).toFixed(0)} MB`;
+    }
+});
+ipcRenderer.invoke('app:version').then((v) => {
+    $('appVersion').textContent = 'v' + v;
+});
+setTimeout(() => checkForUpdates(false), 3000);
+
 // ---------------------------------------------------------------- start
 
 updateStatus();

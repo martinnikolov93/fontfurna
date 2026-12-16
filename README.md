@@ -58,3 +58,16 @@ npm run dist
 ```
 
 Резултатът е `release/Fontfurna-<версия>-portable.exe`: един файл, без инсталация. Build-ът минава във временна папка извън проекта, защото VS Code заключва `.asar` файловете в отворения workspace и electron-builder гърми с `EBUSY`.
+
+## Обновления
+
+Програмата проверява за нова версия 3 секунди след старт, в последния release на https://github.com/martinnikolov93/fontfurna/releases. Хранилището трябва да е public. Когато има по-нова версия, долу вдясно се появява зелен бутон **⬆ Update to X.Y.Z**. Той сваля новото portable exe в папката на текущото, затваря програмата, подменя файла и пуска новата версия. Старото exe се изтрива. Ако не стане, пише се лог в `%TEMP%\fontfurna-update.log`. Цъкването на номера на версията (`v1.3.0`) проверява ръчно.
+
+Release се пуска така:
+
+1. Вдигаш `"version"` в `package.json`, после правиш commit и push.
+2. `npm run release` или `npm run release -- --notes "Какво е новото"`.
+
+Скриптът проверява, че всичко е commit-нато и push-нато, build-ва exe-то, създава release `v<версия>` в GitHub и качва `Fontfurna-<версия>-portable.exe`. За release-а трябва само този файл. `latest.yml` и `.blockmap` са за electron-updater, който не поддържа portable. Token-ът се взима от `GH_TOKEN`, а ако го няма, от GitHub логина, който git вече ползва.
+
+За тест срещу локален сървър: `FONTFURNA_UPDATE_BASE=http://127.0.0.1:8123`.

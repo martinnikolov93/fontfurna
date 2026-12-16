@@ -17,7 +17,8 @@ const root = path.resolve(__dirname, '..');
 const tmpOut = path.join(os.tmpdir(), 'fontfurna-build');
 const release = path.join(root, 'release');
 
-async function main() {
+/** Builds the portable exe and returns its path in ./release. */
+async function build() {
     fs.rmSync(tmpOut, { recursive: true, force: true });
     await builder.build({
         projectDir: root,
@@ -32,13 +33,20 @@ async function main() {
     if (!exes.length) {
         throw new Error('No exe produced in ' + tmpOut);
     }
+    let built = null;
     for (const exe of exes) {
-        fs.copyFileSync(path.join(tmpOut, exe), path.join(release, exe));
-        console.log('Built ' + path.join(release, exe));
+        built = path.join(release, exe);
+        fs.copyFileSync(path.join(tmpOut, exe), built);
+        console.log('Built ' + built);
     }
+    return built;
 }
 
-main().catch((err) => {
-    console.error(err);
-    process.exitCode = 1;
-});
+module.exports = { build };
+
+if (require.main === module) {
+    build().catch((err) => {
+        console.error(err);
+        process.exitCode = 1;
+    });
+}

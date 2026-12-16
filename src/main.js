@@ -2,6 +2,7 @@
 
 const { app, BrowserWindow, ipcMain, dialog, shell, Menu, clipboard } = require('electron');
 const path = require('path');
+const updater = require('./updater');
 
 let win = null;
 
@@ -43,6 +44,10 @@ ipcMain.handle('dialog:save', async (e, opts) => (await dialog.showSaveDialog(wi
 ipcMain.handle('shell:show', (e, file) => shell.showItemInFolder(file));
 ipcMain.handle('app:userData', () => app.getPath('userData'));
 ipcMain.handle('clipboard:write', (e, text) => clipboard.writeText(String(text)));
+ipcMain.handle('app:version', () => app.getVersion());
+ipcMain.handle('update:check', () => updater.check());
+ipcMain.handle('update:install', (e) => updater.install((p) => e.sender.send('update:progress', p)));
+ipcMain.handle('update:page', () => updater.openReleasePage());
 
 Menu.setApplicationMenu(null);
 app.whenReady().then(createWindow);

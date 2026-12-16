@@ -206,6 +206,30 @@ textarea {
     gap: 6px;
 }
 
+.app-version {
+    background: none;
+    border-color: transparent;
+    color: #a8a8a8;
+}
+
+.app-version:hover {
+    color: #fff;
+}
+
+button.update {
+    background: #2e8b3a;
+    border-color: #3fae4d;
+    color: #fff;
+}
+
+button.update:hover {
+    background: #36a344;
+}
+
+button.update.hidden {
+    display: none;
+}
+
 /* dialogs */
 
 .dialog {
