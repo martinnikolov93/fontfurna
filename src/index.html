@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+        <title>Bitmap Font</title>
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <header class="toolbar">
+            <button id="btnOpen">Open PNG…</button>
+            <button id="btnAutoFit">Auto fit Settings</button>
+            <button id="btnCopyChars" title="Copy Txt Chars to the clipboard, to paste in Photoshop">Copy Chars</button>
+            <span class="sep"></span>
+            <button id="btnLoadSbx">Load .sbx…</button>
+            <span id="fileLabel" class="file-label">Drop a PNG, a .sbx or a .txt (sets Txt Chars) anywhere in the window</span>
+        </header>
+
+        <section id="stripPanel" class="panel strip"></section>
+
+        <main class="workspace">
+            <section class="panel atlas-wrap">
+                <div id="atlasPanel" class="pixi-host"></div>
+                <div class="atlas-hint">Wheel: zoom · Drag: pan · Double click: fit</div>
+            </section>
+            <section class="panel preview-wrap">
+                <div id="previewPanel" class="pixi-host"></div>
+                <div class="preview-bar">
+                    <label for="message">Message</label>
+                    <input id="message" type="text" spellcheck="false" />
+                    <label for="lineHeight" title="Txt Line Height (wheel: ±1, Shift+wheel: ±10)">Line Height</label>
+                    <input id="lineHeight" type="number" min="1" step="1" title="Txt Line Height (wheel: ±1, Shift+wheel: ±10)" />
+                    <label for="previewScale">Scale</label>
+                    <select id="previewScale">
+                        <option value="fit">Fit</option>
+                        <option value="0.25">25%</option>
+                        <option value="0.5">50%</option>
+                        <option value="1">100%</option>
+                    </select>
+                </div>
+                <div class="anchor-bar">
+                    <span id="anchorInfo" class="anchor-info"></span>
+                    <label for="heightFrom">Font height from</label>
+                    <select id="heightFrom" title="Typical glyph (median) or the real bounds of the message chars">
+                        <option value="font">Font (typical glyph)</option>
+                        <option value="message">Message bounds</option>
+                    </select>
+                    <button id="btnCenterAnchor" title="Set Txt Line Height so anchor 0.5 is in the middle of the font height">Center anchor</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div id="status" class="status"></div>
+            <div id="warnings" class="warnings"></div>
+            <div class="footer-buttons">
+                <button id="btnHelp">Help</button>
+                <button id="btnSettings">Settings</button>
+                <button id="btnSaveAs">Save As…</button>
+                <button id="btnSave" class="primary">Save Font</button>
+            </div>
+        </footer>
+
+        <div id="settingsDialog" class="dialog hidden">
+            <div class="dialog-title">
+                <span>🔧 Bitmap Font Settings</span>
+                <button class="dialog-close" data-close>×</button>
+            </div>
+            <div class="tabs">
+                <button class="tab active" data-tab="basic">Basic</button>
+                <button class="tab" data-tab="advanced">Advanced</button>
+            </div>
+            <div class="dialog-body">
+                <p class="dialog-desc">Generates a *.fnt compatible Bitmap-Font set that can be designed with Photoshop.</p>
+                <div id="propGrid" class="prop-grid"></div>
+            </div>
+            <div class="dialog-buttons">
+                <button id="btnSettingsHelp">Help</button>
+                <button id="btnCmd">CMD</button>
+                <span class="grow"></span>
+                <button id="btnImportSbx">Import .sbx</button>
+                <button id="btnExportSbx">Export .sbx</button>
+                <button id="btnApply" class="primary">Apply</button>
+            </div>
+        </div>
+
+        <div id="textDialog" class="dialog text-dialog hidden">
+            <div class="dialog-title">
+                <span id="textDialogTitle"></span>
+                <button class="dialog-close" data-close>×</button>
+            </div>
+            <div class="dialog-body">
+                <pre id="textDialogBody"></pre>
+            </div>
+            <div class="dialog-buttons">
+                <span class="grow"></span>
+                <button id="btnTextCopy">Copy</button>
+                <button data-close class="primary">Close</button>
+            </div>
+        </div>
+
+        <div id="toast" class="toast hidden"></div>
+
+        <script src="renderer.js"></script>
+    </body>
+</html>

@@ -1,0 +1,47 @@
+{
+    "name": "fontfurna",
+    "version": "1.1.0",
+    "description": "Bitmap font generator (ShoeBox compatible)",
+    "main": "src/main.js",
+    "private": true,
+    "scripts": {
+        "start": "electron .",
+        "cli": "node scripts/cli.js",
+        "dist": "node scripts/build.js",
+        "icon": "electron scripts/make-icon.js"
+    },
+    "dependencies": {
+        "@pixi/unsafe-eval": "6.5.9",
+        "pixi.js": "6.5.9",
+        "pngjs": "^7.0.0"
+    },
+    "devDependencies": {
+        "electron": "^45.7.0",
+        "electron-builder": "^26.18.0"
+    },
+    "build": {
+        "appId": "com.fontfurna.app",
+        "productName": "Fontfurna",
+        "files": [
+            "src/**/*",
+            "scripts/cli.js",
+            "build/icon.png",
+            "package.json"
+        ],
+        "asar": true,
+        "win": {
+            "target": [
+                {
+                    "target": "portable",
+                    "arch": [
+                        "x64"
+                    ]
+                }
+            ],
+            "icon": "build/icon.ico"
+        },
+        "portable": {
+            "artifactName": "Fontfurna-${version}-portable.exe"
+        }
+    }
+}

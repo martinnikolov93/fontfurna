@@ -1,0 +1,14 @@
+{
+    "files.watcherExclude": {
+        "**/dist/**": true,
+        "**/release/**": true
+    },
+    "files.exclude": {
+        "**/release/win-unpacked*": true,
+        "**/dist/win-unpacked*": true
+    },
+    "search.exclude": {
+        "**/dist": true,
+        "**/release": true
+    }
+}
