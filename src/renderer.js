@@ -452,6 +452,8 @@ function layoutPreview() {
     for (let x = ox - 8; x < textRight + 8; x += 10) {
         g.moveTo(x, YL(a.center)).lineTo(Math.min(x + 5, textRight + 8), Y(a.center));
     }
+    drawMonoCells(g, ox, Y, k, a.lh);
+
     // Anchor 0.5 (red) with a cross at the text center.
     g.lineStyle(2, 0xff4d4d, 1);
     g.moveTo(ox - 8, YL(a.anchorY)).lineTo(textRight + 8, YL(a.anchorY));
@@ -481,6 +483,80 @@ function layoutPreview() {
     $('btnCenterAnchor').disabled = centered;
     $('btnCenterAnchor').textContent = centered ? 'Anchor centered' : `Center anchor → ${a.idealLineHeight}`;
     preview.app.render();
+}
+
+/** Pen positions like Pixi 6 BitmapText: kerning of the previous char, then xadvance. */
+function messageLayout() {
+    const r = state.result;
+    const byId = new Map(r.chars.map((c) => [c.id, c]));
+    const kern = new Map(r.kernings.map((k) => [k.first + ',' + k.second, k.amount]));
+    const out = [];
+    let x = 0;
+    let line = 0;
+    let prev = null;
+    for (const ch of Array.from(state.settings.message_UTF8 || '')) {
+        if (ch === '\n') {
+            x = 0;
+            line++;
+            prev = null;
+            continue;
+        }
+        const c = byId.get(ch.codePointAt(0));
+        if (!c) {
+            continue;
+        }
+        if (prev !== null) {
+            x += kern.get(prev + ',' + c.id) || 0;
+        }
+        out.push({ c, x, line });
+        x += c.xadvance;
+        prev = c.id;
+    }
+    return out;
+}
+
+/** Orange box per monospaced char of the message: its cell (Mono Width) over the line box. */
+function drawMonoCells(g, ox, Y, k, lh) {
+    const r = state.result;
+    if (!r.monoWidth) {
+        return;
+    }
+    const monoIds = new Set(r.glyphs.filter((gl) => gl.mono).map((gl) => gl.id));
+    let n = 0;
+    for (const p of messageLayout()) {
+        if (!monoIds.has(p.c.id)) {
+            continue;
+        }
+        const x0 = crisp(ox + p.x * k);
+        const x1 = crisp(ox + (p.x + r.monoWidth) * k) - 1;
+        const y0 = crisp(Y(p.line * lh));
+        const y1 = crisp(Y((p.line + 1) * lh)) - 1;
+        g.lineStyle(0);
+        g.beginFill(0xffa040, n++ % 2 ? 0.07 : 0.14);
+        g.drawRect(x0, y0, x1 - x0, y1 - y0);
+        g.endFill();
+        g.lineStyle(1, 0xffa040, 0.9);
+        g.drawRect(x0, y0, x1 - x0, y1 - y0);
+    }
+    if (n) {
+        overlayLabel(`mono width ${r.monoWidth}${state.settings.txtMonoWidth > 0 ? '' : ' (auto)'}`, ox, Y(0) - 12, 0xffb060);
+    }
+}
+
+function setMonoWidth(value) {
+    const v = Math.max(0, Math.round(Number(value) || 0));
+    if (v === state.settings.txtMonoWidth) {
+        return;
+    }
+    state.settings.txtMonoWidth = v;
+    if (draft) {
+        draft.txtMonoWidth = v;
+    }
+    storeSettings();
+    regenerate();
+    if (!$('settingsDialog').classList.contains('hidden')) {
+        renderPropGrid();
+    }
 }
 
 function setLineHeight(value) {
@@ -561,6 +637,11 @@ function updateStatus() {
     if (document.activeElement !== $('lineHeight')) {
         $('lineHeight').value = state.settings.txtLineHeight;
     }
+    document.querySelectorAll('.mono-ctl').forEach((el) => el.classList.toggle('hidden', !state.settings.txtMonospace));
+    if (document.activeElement !== $('monoWidth')) {
+        $('monoWidth').value = state.settings.txtMonoWidth || ''; // empty shows the auto width placeholder
+    }
+    $('monoWidth').placeholder = r && r.monoAutoWidth ? String(r.monoAutoWidth) : '';
 }
 
 // ---------------------------------------------------------------- files
@@ -707,7 +788,9 @@ const FIELDS = {
     texPowerOfTwo: { label: 'Tex Power Of Two', type: 'bool' },
     txtChars_UTF8: { label: 'Txt Chars', type: 'text', tip: 'Chars for the glyphs of the PNG, left to right, top to bottom' },
     txtLineHeight: { label: 'Txt Line Height', type: 'number', accent: true, tip: 'Pixels between lines (lineHeight), usually ~120-130% of the font height. Glyph bottoms on the baseline end at this y.' },
-    txtMonospace: { label: 'Txt Monospace', type: 'bool', tip: 'All chars get the width of the widest one, centered' },
+    txtMonospace: { label: 'Txt Monospace', type: 'bool', tip: 'The Mono Chars (all chars when empty) get the same width (xadvance) and are centered in it' },
+    txtMonoChars_UTF8: { label: 'Txt Mono Chars', type: 'text', accent: true, tip: 'Chars that are monospaced, e.g. 0123456789. Empty = all chars. The others keep their own width.' },
+    txtMonoWidth: { label: 'Txt Mono Width', type: 'number', accent: true, tip: 'Cell width (xadvance) of the monospaced chars. 0 = the widest of them. xoffset = (width - glyph width) / 2, rounded down.' },
     txtSpaceWidth: { label: 'Txt Space Width', type: 'number' },
     txtTabSizeSpaces: { label: 'Txt Tab Size Spaces', type: 'number', tip: 'A tab is this many spaces wide' },
 };
@@ -715,7 +798,8 @@ const FIELDS = {
 const LAYOUT = {
     basic: [
         ['txtChars_UTF8', 'message_UTF8'],
-        ['txtLineHeight', 'txtSpaceWidth', 'txtMonospace'],
+        ['txtLineHeight', 'txtSpaceWidth'],
+        ['txtMonospace', 'txtMonoChars_UTF8', 'txtMonoWidth'],
         ['texPadding', 'mergeBlobSize'],
         ['template', 'fileName'],
     ],
@@ -725,7 +809,7 @@ const LAYOUT = {
         ['mergeBlobSize'],
         ['message_UTF8'],
         ['texExtrudeSize', 'texMaxSize', 'texPadding', 'texPowerOfTwo'],
-        ['txtChars_UTF8', 'txtLineHeight', 'txtMonospace', 'txtSpaceWidth', 'txtTabSizeSpaces'],
+        ['txtChars_UTF8', 'txtLineHeight', 'txtMonospace', 'txtMonoChars_UTF8', 'txtMonoWidth', 'txtSpaceWidth', 'txtTabSizeSpaces'],
     ],
 };
 
@@ -1010,6 +1094,17 @@ $('lineHeight').addEventListener('wheel', (e) => {
     e.preventDefault();
     const step = e.shiftKey ? 10 : 1;
     setLineHeight(state.settings.txtLineHeight + (e.deltaY < 0 ? step : -step));
+}, { passive: false });
+$('monoWidth').addEventListener('input', () => setMonoWidth($('monoWidth').value));
+$('monoWidth').addEventListener('wheel', (e) => {
+    if (document.activeElement === $('monoWidth')) {
+        return;
+    }
+    e.preventDefault();
+    const step = e.shiftKey ? 10 : 1;
+    // From auto (0) start at the current auto width.
+    const cur = state.settings.txtMonoWidth || (state.result && state.result.monoAutoWidth) || 0;
+    setMonoWidth(cur + (e.deltaY < 0 ? step : -step));
 }, { passive: false });
 $('btnCenterAnchor').addEventListener('click', () => {
     if (state.result) {

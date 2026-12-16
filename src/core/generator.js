@@ -54,11 +54,28 @@ function generateFont(source, rawSettings) {
         seen.add(g.id);
     }
 
+    // Monospace: the chosen chars (all when Mono Chars is empty) get one cell width, centered.
+    let monoWidth = 0;
+    let monoAutoWidth = 0;
     if (s.txtMonospace && glyphs.length) {
-        const maxW = Math.max(...glyphs.map((g) => g.w));
-        for (const g of glyphs) {
-            g.xoffset = Math.floor((maxW - g.w) / 2);
-            g.xadvance = maxW;
+        const monoSet = new Set(Array.from(s.txtMonoChars_UTF8 || '').filter((c) => !/\s/.test(c)));
+        const mono = monoSet.size ? glyphs.filter((g) => monoSet.has(g.char)) : glyphs;
+        const missing = [...monoSet].filter((c) => !glyphs.some((g) => g.char === c));
+        if (missing.length) {
+            warnings.push(`Mono Chars "${missing.join('')}" are not in Txt Chars.`);
+        }
+        if (mono.length) {
+            monoAutoWidth = Math.max(...mono.map((g) => g.w));
+            monoWidth = s.txtMonoWidth > 0 ? s.txtMonoWidth : monoAutoWidth;
+            for (const g of mono) {
+                g.xoffset = Math.floor((monoWidth - g.w) / 2);
+                g.xadvance = monoWidth;
+                g.mono = true;
+            }
+            const wider = mono.filter((g) => g.w > monoWidth).map((g) => g.char);
+            if (wider.length) {
+                warnings.push(`Mono Width ${monoWidth} is narrower than "${wider.join('')}" (widest ${monoAutoWidth}).`);
+            }
         }
     }
 
@@ -98,6 +115,8 @@ function generateFont(source, rawSettings) {
 
     return {
         settings: s,
+        monoWidth,
+        monoAutoWidth,
         source,
         bands,
         slices,
@@ -209,6 +228,7 @@ function generateHalf(source, rawSettings) {
         txtLineHeight: Math.round(s.txtLineHeight / 2),
         txtSpaceWidth: Math.round(s.txtSpaceWidth / 2),
         kerningValue: Math.round(s.kerningValue / 2),
+        txtMonoWidth: Math.round(s.txtMonoWidth / 2),
         texExtrudeSize: s.texExtrudeSize,
     });
 }

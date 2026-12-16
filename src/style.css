@@ -133,6 +133,11 @@ button.primary:hover {
     flex: 1;
 }
 
+.preview-bar #monoWidth {
+    width: 70px;
+    color: #ffa040;
+}
+
 .preview-bar #lineHeight {
     width: 70px;
     color: #38a7ff;
@@ -218,6 +223,7 @@ textarea {
     z-index: 10;
 }
 
+.mono-ctl.hidden,
 .dialog.hidden,
 .toast.hidden {
     display: none;

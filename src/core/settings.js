@@ -53,12 +53,14 @@ const DEFAULTS = {
     txtTabSizeSpaces: 8,
     message_UTF8: '0123M',
     txtChars_UTF8: '0123456789,.xMK',
+    txtMonoChars_UTF8: '',
+    txtMonoWidth: 0,
     fileFormatLoop: TEMPLATES.xml.fileFormatLoop,
     fileFormatLoopKerning: TEMPLATES.xml.fileFormatLoopKerning,
     fileFormatOuter: TEMPLATES.xml.fileFormatOuter,
 };
 
-const NUMBER_KEYS = ['kerningValue', 'kerningRays', 'texPadding', 'txtLineHeight', 'texMaxSize', 'txtSpaceWidth', 'texExtrudeSize', 'mergeBlobSize', 'txtTabSizeSpaces'];
+const NUMBER_KEYS = ['kerningValue', 'kerningRays', 'texPadding', 'txtLineHeight', 'texMaxSize', 'txtSpaceWidth', 'texExtrudeSize', 'mergeBlobSize', 'txtTabSizeSpaces', 'txtMonoWidth'];
 const BOOL_KEYS = ['fileGenerate2x', 'kerningBuildPairs', 'txtMonospace', 'texPowerOfTwo'];
 
 function normalize(raw) {
