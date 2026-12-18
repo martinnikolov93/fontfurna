@@ -3,7 +3,7 @@
 /**
  * MaxRects bin packer (best short side fit). Rectangles are not rotated.
  * `packTight` tries many bin widths and keeps the layout with the smallest area,
- * so the texture comes out as small as possible (like ShoeBox).
+ * so the texture comes out as small as possible.
  */
 
 class MaxRects {

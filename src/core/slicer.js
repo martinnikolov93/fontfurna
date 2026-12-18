@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Splits a source image into glyph blobs, the way ShoeBox does:
+ * Splits a source image into glyph blobs:
  * the image is cut into rows (bands) at fully transparent lines, each band is cut into
  * glyphs at fully transparent columns, and gaps of at most `mergeBlobSize` pixels
  * do not split (so parts of one glyph stay together). Each glyph is then trimmed

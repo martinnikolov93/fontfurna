@@ -25,7 +25,7 @@ function createWindow() {
     win.removeMenu();
     win.loadFile(path.join(__dirname, 'index.html'));
 
-    // Pass a png / sbx given on the command line: `npm start -- path/to/bitmap.png`
+    // Pass a png / settings file given on the command line: `npm start -- path/to/bitmap.png`
     const files = process.argv.slice(app.isPackaged ? 1 : 2).filter((a) => /\.(png|sbx|txt)$/i.test(a));
     win.webContents.on('did-finish-load', () => {
         if (files.length) {

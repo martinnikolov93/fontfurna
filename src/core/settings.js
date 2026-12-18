@@ -1,9 +1,8 @@
 'use strict';
 
 /**
- * ShoeBox compatible settings for the Bitmap Font Generator plugin.
- * The .sbx file format is a single line:
- *   ::ShoeBox:shoebox.plugin.bitmapFontGenerator::PluginBitmapFontGenerator:{...json...}
+ * Bitmap font settings.
+ * The settings file is a single line: SBX_PREFIX followed by the settings JSON.
  */
 
 const SBX_PREFIX = '::ShoeBox:shoebox.plugin.bitmapFontGenerator::PluginBitmapFontGenerator:';
@@ -12,7 +11,7 @@ const DEFAULT_KERNING_PAIRS = "A' AC AG AO AQ AT AU AV AW AY BA BE BL BP BR BU B
 
 const TEMPLATES = {
     xml: {
-        label: 'XML (ShoeBox default)',
+        label: 'XML (default)',
         fileFormatLoop: '\\t\\t<char id="@id" x="@x" y="@y" width="@w" height="@h" xoffset="@sx" yoffset="@sy" xadvance="@advanceX" page="0" /><!-- @letter -->\r',
         fileFormatLoopKerning: '\\t\\t<kerning first="@kernPairIdA"  second="@kernPairIdB"  amount="@kernPairAmount" />\\n',
         fileFormatOuter: '<font>\\n\\t<info face="@fileName" size="@advanceY" />\\n\\t<common lineHeight="@advanceY" scaleW="@texW" scaleH="@texH" pages="1" />\\n\\t<pages>\\n\\t\\t<page id="0" file="@fileName.png" />\\n\\t</pages>\\n\\t<chars count="@count">\\n@loop\\t</chars>\\n\\t<kernings count="@kernPairCount">\\n@kernLoop\\t</kernings>\\n</font>',
@@ -34,7 +33,7 @@ const TEMPLATES = {
     },
 };
 
-/** Default values, in the same key order ShoeBox writes them. */
+/** Default values, in the key order of the settings file. */
 const DEFAULTS = {
     fileGenerate2x: false,
     kerningValue: 0,
@@ -79,11 +78,11 @@ function parseSbx(text) {
     const trimmed = String(text).replace(/^﻿/, '').trim();
     const idx = trimmed.indexOf('{');
     if (idx < 0) {
-        throw new Error('Invalid .sbx file: no settings JSON found');
+        throw new Error('Invalid settings file: no settings JSON found');
     }
     const head = trimmed.slice(0, idx);
     if (head && !head.includes('bitmapFontGenerator')) {
-        throw new Error('This .sbx file is not for the Bitmap Font plugin: ' + head);
+        throw new Error('This settings file is not for bitmap fonts: ' + head);
     }
     return normalize(JSON.parse(trimmed.slice(idx)));
 }

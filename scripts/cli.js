@@ -3,7 +3,7 @@
 
 /**
  * Command line export, no window:
- *   node scripts/cli.js <image.png> [--sbx settings.sbx] [--out path/name.xml] [--set key=value ...]
+ *   node scripts/cli.js <image.png> [--settings <settings file>] [--out path/name.xml] [--set key=value ...]
  */
 
 const fs = require('fs');
@@ -17,7 +17,7 @@ function main(argv) {
     const args = { sets: [] };
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
-        if (a === '--sbx') {
+        if (a === '--settings' || a === '--sbx') {
             args.sbx = argv[++i];
         } else if (a === '--out') {
             args.out = argv[++i];
@@ -30,7 +30,7 @@ function main(argv) {
         }
     }
     if (args.help || !args.png) {
-        console.log('Usage: node scripts/cli.js <image.png> [--sbx settings.sbx] [--out name.xml] [--set key=value ...]');
+        console.log('Usage: node scripts/cli.js <image.png> [--settings <settings file>] [--out name.xml] [--set key=value ...]');
         return args.help ? 0 : 1;
     }
 

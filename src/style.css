@@ -387,7 +387,7 @@ button.update.hidden {
 }
 
 body.dragging::after {
-    content: "Drop PNG / .sbx / .txt";
+    content: "Drop PNG / settings / .txt";
     position: fixed;
     inset: 0;
     display: flex;

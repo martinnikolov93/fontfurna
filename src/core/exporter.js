@@ -7,7 +7,7 @@ const { normalize } = require('./settings');
 const { generateFont, generateHalf } = require('./generator');
 
 /**
- * Template variables (same names as ShoeBox):
+ * Template variables:
  *   outer: @fileName @fileShortName @advanceY @texW @texH @count @padding @kerning
  *          @loop @kernPairCount @kernLoop
  *   loop:  @id @x @y @w @h @sx @sy @advanceX @advanceY @letter
@@ -46,7 +46,7 @@ function resolveOutput(sourcePath, settings, suffix = '') {
         base,
         dataPath: path.join(dir, base + ext),
         pngPath: path.join(dir, base + '.png'),
-        /** Full path without extension, what ShoeBox writes as @fileName. */
+        /** Full path without extension (@fileName). */
         fileNameNoExt: path.join(dir, base),
     };
 }

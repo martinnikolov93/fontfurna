@@ -10,7 +10,7 @@ const { normalize } = require('./settings');
  * txtChars (in reading order), packs them into an atlas and computes metrics.
  *
  * yoffset = glyphTop - baseline + lineHeight, so glyph bottoms on the baseline
- * land exactly on lineHeight in a BitmapText line (matches ShoeBox output).
+ * land exactly on lineHeight in a BitmapText line.
  */
 function generateFont(source, rawSettings) {
     const s = normalize(rawSettings);
@@ -133,7 +133,7 @@ function generateFont(source, rawSettings) {
 }
 
 /**
- * Optical kerning, as ShoeBox describes it: rays are shot at the glyphs and the empty
+ * Optical kerning: rays are shot at the glyphs and the empty
  * "volume" right of the first and left of the second glyph is measured. Each pair is
  * moved so its average gap matches the typical gap of the font (the median over all
  * glyph pairs). Pairs that come out at 0 are left out.
@@ -234,7 +234,7 @@ function generateHalf(source, rawSettings) {
 }
 
 /**
- * Auto fit (ShoeBox: "130% versal height"): line height = 130% of the capital height
+ * Auto fit: line height = 130% of the capital height
  * (median glyph height above the baseline), space width = half the median glyph width.
  */
 function autoFitSettings(source, rawSettings) {

@@ -630,7 +630,7 @@ function updateStatus() {
     $('btnSaveAs').disabled = !r;
     $('fileLabel').textContent = state.sourcePath
         ? state.sourcePath + (state.sbxPath ? '   ·   settings: ' + path.basename(state.sbxPath) : '')
-        : 'Drop a PNG, a .sbx or a .txt (sets Txt Chars) anywhere in the window';
+        : 'Drop a PNG, a settings file or a .txt (sets Txt Chars) anywhere in the window';
     if (document.activeElement !== $('message')) {
         $('message').value = state.settings.message_UTF8;
     }
@@ -708,7 +708,7 @@ function loadSbx(filePath) {
     }
 }
 
-/** Like ShoeBox: a .txt with phrases sets Txt Chars to its unique characters. */
+/** A .txt with phrases sets Txt Chars to its unique characters. */
 function loadTxtChars(filePath) {
     try {
         const text = fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
@@ -945,7 +945,7 @@ function cmdLine() {
     const q = (v) => '"' + String(v).replace(/"/g, '\\"') + '"';
     const parts = ['node', 'scripts/cli.js', q(state.sourcePath || 'path/to/bitmap.png')];
     if (state.sbxPath) {
-        parts.push('--sbx', q(state.sbxPath));
+        parts.push('--settings', q(state.sbxPath));
     }
     const base = state.sbxPath ? parseSbx(fs.readFileSync(state.sbxPath, 'utf8')) : normalize({});
     for (const k of Object.keys(DEFAULTS)) {
@@ -962,7 +962,7 @@ function showText(title, text) {
     $('textDialog').classList.remove('hidden');
 }
 
-const HELP = `Fontfurna — ShoeBox style Bitmap Font generator
+const HELP = `Fontfurna — Bitmap Font generator
 
 1. "Copy Chars" puts Txt Chars on the clipboard: paste them as text in Photoshop,
    style them, keep the glyphs separated by fully transparent space (several rows
@@ -981,7 +981,7 @@ const HELP = `Fontfurna — ShoeBox style Bitmap Font generator
 5. Save Font writes <File Name>.xml + .png next to the PNG. The PNG reloads by
    itself when you re-export it from Photoshop.
 
-Settings are ShoeBox compatible: Import / Export .sbx, or drop a .sbx file.
+Settings: Import / Export in the Settings dialog, or drop a settings file.
 
 Template variables
   Outer:    @fileName (full path, no extension)  @fileShortName (name only)
@@ -993,7 +993,7 @@ Template variables
   \\t \\n \\r in templates become tab / newline / carriage return.
 
 Command line (no window):
-  node scripts/cli.js bitmap.png --sbx settings.sbx [--set txtLineHeight=190]
+  node scripts/cli.js bitmap.png --settings <settings file> [--set txtLineHeight=190]
 
 Keys: Ctrl+O open, Ctrl+S save, F12 dev tools.`;
 
@@ -1007,7 +1007,7 @@ $('btnOpen').addEventListener('click', async () => {
 });
 
 async function pickSbx() {
-    const [file] = await ipcRenderer.invoke('dialog:open', { filters: [{ name: 'ShoeBox settings', extensions: ['sbx'] }], properties: ['openFile'] });
+    const [file] = await ipcRenderer.invoke('dialog:open', { filters: [{ name: 'Settings', extensions: ['sbx'] }], properties: ['openFile'] });
     if (file) {
         loadSbx(file);
     }
@@ -1016,8 +1016,8 @@ $('btnLoadSbx').addEventListener('click', pickSbx);
 $('btnImportSbx').addEventListener('click', pickSbx);
 
 $('btnExportSbx').addEventListener('click', async () => {
-    const defaultPath = state.sbxPath || (state.sourcePath ? path.join(path.dirname(state.sourcePath), 'shoe box settings.sbx') : 'settings.sbx');
-    const file = await ipcRenderer.invoke('dialog:save', { defaultPath, filters: [{ name: 'ShoeBox settings', extensions: ['sbx'] }] });
+    const defaultPath = state.sbxPath || (state.sourcePath ? path.join(path.dirname(state.sourcePath), 'settings.sbx') : 'settings.sbx');
+    const file = await ipcRenderer.invoke('dialog:save', { defaultPath, filters: [{ name: 'Settings', extensions: ['sbx'] }] });
     if (file) {
         fs.writeFileSync(file, serializeSbx(draft || state.settings), 'utf8');
         state.sbxPath = file;

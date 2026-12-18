@@ -1,55 +1,55 @@
 # Fontfurna
 
-Генератор на bitmap шрифтове, заместител на ShoeBox (Bitmap Font plugin). Чете и пише същите `.sbx` настройки и експортира същия XML формат. Прегледът се рендерира с PixiJS 6.5.9 (`BitmapText`), както в игрите.
+A bitmap font generator. It slices a PNG into glyphs, maps them to the characters you give, packs them into a texture atlas and exports the font data (XML or BMFont text) plus the atlas PNG.
 
-## Стартиране
+## Getting started
 
 ```
 npm install
-npm start                      # празен прозорец
-npm start -- path/bitmap.png   # директно с PNG (може и .sbx след него)
+npm start                      # empty window
+npm start -- path/bitmap.png   # open a PNG directly (optionally followed by a settings file)
 ```
 
-PNG, `.sbx` и `.txt` могат да се пуснат и с drag & drop в прозореца. `.txt` с фрази задава Txt Chars на уникалните им символи (като в ShoeBox). **Copy Chars** копира Txt Chars в clipboard-а, за да ги поставиш като текст в Photoshop. Последният PNG се отваря при старт и се презарежда сам, когато го експортнеш наново от Photoshop.
+You can also drag and drop a PNG, a settings file or a `.txt` onto the window. A `.txt` of phrases sets Txt Chars to their unique characters. **Copy Chars** copies Txt Chars to the clipboard, so you can paste them as text in Photoshop. The last PNG is reopened on start and reloads automatically when you export it again.
 
-## Как работи
+## How it works
 
-1. Глифовете са на един ред (или няколко), разделени с изцяло прозрачно пространство.
-2. Всеки глиф получава следващия символ от **Txt Chars** (отляво надясно, отгоре надолу). Глифове без символ се маркират с `?` и не се експортират.
-3. Baseline = най-честото долно ниво на глифовете (жълтата линия).
-   `yoffset = top - baseline + Txt Line Height`, `xadvance = width`, също като ShoeBox.
-4. **Save Font** записва `<File Name>.xml` + `.png` до изходния PNG.
+1. Glyphs sit on one or more rows, separated by fully transparent space.
+2. Each glyph gets the next character of **Txt Chars** (left to right, top to bottom). Glyphs without a character are marked with `?` and are not exported.
+3. Baseline = the most common glyph bottom (the yellow line).
+   `yoffset = top - baseline + Txt Line Height`, `xadvance = width`.
+4. **Save Font** writes `<File Name>.xml` + `.png` next to the source PNG.
 
-## Височина на шрифта и anchor
+## Font height and anchor
 
-Прегледът вдясно показва:
-- **сивата рамка**: line box 0…Txt Line Height. Pixi 6 смята височината на BitmapText = редове × lineHeight.
-- **синята лента**: височината на шрифта (типичен глиф или реалните граници на Message, избира се от "Font height from").
-- **синята пунктирана линия**: средата на шрифта.
-- **червената линия**: `anchor.y = 0.5` (lineHeight / 2). Става зелена, когато е в средата.
+The preview on the right shows:
+- **grey box**: the line box, 0 to Txt Line Height. Pixi 6 calculates BitmapText height as lines × lineHeight.
+- **blue band**: the font height (a typical glyph, or the real bounds of the Message; choose with "Font height from").
+- **dashed blue line**: the middle of the font.
+- **red line**: `anchor.y = 0.5` (lineHeight / 2). It turns green when it is in the middle.
 
-Line Height се променя директно под прегледа (колелцето ±1, Shift+колелце ±10). **Center anchor → N** задава стойността, при която anchor 0.5 е точно в средата на шрифта.
+Change Line Height right under the preview (wheel ±1, Shift+wheel ±10). **Center anchor → N** sets the value that puts anchor 0.5 exactly in the middle of the font.
 
-## Команден ред
+## Command line
 
 ```
-npm run cli -- bitmap.png --sbx "shoe box settings.sbx" --set txtLineHeight=190 [--out out/name.xml]
+npm run cli -- bitmap.png --settings <settings file> --set txtLineHeight=190 [--out out/name.xml]
 ```
 
-## Настройки
+## Settings
 
-Всички полета от ShoeBox са налични (Basic / Advanced). Шаблоните поддържат `@fileName` (пълен път без разширение, както в ShoeBox) и допълнително `@fileShortName` (само името). Template **XML (relative page file)** записва само името на PNG-то в `<page file>`.
+The settings dialog has Basic and Advanced tabs. Templates support `@fileName` (full path without extension) and `@fileShortName` (file name only). The **XML (relative page file)** template writes only the PNG file name into `<page file>`.
 
-- **Kerning Value**: допълнителни пиксели между всички символи (добавя се към xadvance). Достъпно е и като `@kerning` в шаблона.
-- **Kerning Build Pairs + Kerning Rays**: оптичен kerning за двойките от Kerning Pairs, на които и двата символа ги има. Лъчите мерят празния "обем" между двата глифа и двойката се изравнява спрямо типичната празнина на шрифта. Добра стойност за Rays е 6-8.
-- **Txt Monospace + Txt Mono Chars + Txt Mono Width**: символите от Mono Chars (например `0123456789`) получават еднаква ширина. Ако Mono Chars е празно, ширината е еднаква за всички символи, както в ShoeBox. Останалите символи, например `,` и `.`, запазват собствената си ширина. Mono Width е xadvance-ът на клетката. При 0 се взема най-широкият от избраните символи. `xoffset = floor((Mono Width - width) / 2)`. Mono Width се сменя и под прегледа, където клетките са очертани в оранжево. Колелцето сменя с ±1, а Shift+колелце с ±10. С File Generate 2x половинката получава Mono Width / 2.
-- **File Generate 2x**: PNG-то е @2x дизайн. Записва шрифт в половин размер с нормалното име и 100% шрифт като `<name>@2x`.
-- **Auto fit Settings**: Line Height = 130% от височината на главните букви, Space Width = половината от медианата на ширините.
-- Допълнителни променливи в шаблоните: `@padding` и `@kerning` във външния шаблон, `@advanceY` в loop-а.
+- **Kerning Value**: extra pixels between all characters (added to xadvance). Also available as `@kerning` in templates.
+- **Kerning Build Pairs + Kerning Rays**: optical kerning for the Kerning Pairs whose characters are both in the font. Rays measure the empty "volume" between two glyphs, and each pair is adjusted towards the font's typical gap. 6-8 rays is a good value.
+- **Txt Monospace + Txt Mono Chars + Txt Mono Width**: the Mono Chars (for example `0123456789`) get the same width. When Mono Chars is empty, all characters do. Other characters, such as `,` and `.`, keep their own width. Mono Width is the cell's xadvance; 0 means the widest of the selected characters. `xoffset = floor((Mono Width - width) / 2)`. Mono Width can also be changed under the preview, where the cells are outlined in orange (wheel ±1, Shift+wheel ±10). With File Generate 2x, the half-size font gets Mono Width / 2.
+- **File Generate 2x**: the PNG is an @2x design. Saves a half-size font under the normal name and the 100% font as `<name>@2x`.
+- **Auto fit Settings**: Line Height = 130% of the capital height, Space Width = half the median glyph width.
+- Extra template variables: `@padding` and `@kerning` in the outer template, `@advanceY` in the loop.
 
-## Иконка
+## Icon
 
-`build/icon.svg` е източникът. `npm run icon` генерира `build/icon.png` и `build/icon.ico` от него.
+`build/icon.svg` is the source. `npm run icon` generates `build/icon.png` and `build/icon.ico` from it.
 
 ## Portable exe
 
@@ -57,17 +57,17 @@ npm run cli -- bitmap.png --sbx "shoe box settings.sbx" --set txtLineHeight=190 
 npm run dist
 ```
 
-Резултатът е `release/Fontfurna-<версия>-portable.exe`: един файл, без инсталация. Build-ът минава във временна папка извън проекта, защото VS Code заключва `.asar` файловете в отворения workspace и electron-builder гърми с `EBUSY`.
+The result is `release/Fontfurna-<version>-portable.exe`: a single file, no installation. The build runs in a temp folder outside the project, because VS Code locks `.asar` files inside an open workspace and electron-builder fails with `EBUSY`.
 
-## Обновления
+## Updates
 
-Програмата проверява за нова версия 3 секунди след старт, в последния release на https://github.com/martinnikolov93/fontfurna/releases. Хранилището трябва да е public. Когато има по-нова версия, долу вдясно се появява зелен бутон **⬆ Update to X.Y.Z**. Той сваля новото portable exe в папката на текущото, затваря програмата, подменя файла и пуска новата версия. Старото exe се изтрива. Ако не стане, пише се лог в `%TEMP%\fontfurna-update.log`. Цъкването на номера на версията (`v1.3.0`) проверява ръчно.
+On start, the app checks the latest release at https://github.com/martinnikolov93/fontfurna/releases (the repository must be public). When a newer version exists, a green **⬆ Update to X.Y.Z** button appears at the bottom right. It downloads the new portable exe into the folder of the current one, closes the app, swaps the files and starts the new version; the old exe is deleted. If something goes wrong, a log is written to `%TEMP%\fontfurna-update.log`. Click the version number (`v1.3.0`) to check manually.
 
-Release се пуска така:
+To publish a release:
 
-1. Вдигаш `"version"` в `package.json`, после правиш commit и push.
-2. `npm run release` или `npm run release -- --notes "Какво е новото"`.
+1. Bump `"version"` in `package.json`, then commit and push.
+2. Run `npm run release`, or `npm run release -- --notes "What's new"`.
 
-Скриптът проверява, че всичко е commit-нато и push-нато, build-ва exe-то, създава release `v<версия>` в GitHub и качва `Fontfurna-<версия>-portable.exe`. За release-а трябва само този файл. `latest.yml` и `.blockmap` са за electron-updater, който не поддържа portable. Token-ът се взима от `GH_TOKEN`, а ако го няма, от GitHub логина, който git вече ползва.
+The script checks that everything is committed and pushed, builds the exe, creates the GitHub release `v<version>` and uploads `Fontfurna-<version>-portable.exe`. That file is the only asset needed: `latest.yml` and `.blockmap` are for electron-updater, which does not support portable builds. The token comes from `GH_TOKEN`, or else from the GitHub login git already uses.
 
-За тест срещу локален сървър: `FONTFURNA_UPDATE_BASE=http://127.0.0.1:8123`.
+To test against a local server: `FONTFURNA_UPDATE_BASE=http://127.0.0.1:8123`.
