@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+    <defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3b2a22" />
+            <stop offset="0.6" stop-color="#24160f" />
+            <stop offset="1" stop-color="#1a0d07" />
+        </linearGradient>
+        <radialGradient id="glow" cx="0.5" cy="1" r="0.75">
+            <stop offset="0" stop-color="#ff7a00" stop-opacity="0.85" />
+            <stop offset="0.45" stop-color="#ff4a00" stop-opacity="0.35" />
+            <stop offset="1" stop-color="#ff4a00" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fffbb0" />
+            <stop offset="0.35" stop-color="#ffe23a" />
+            <stop offset="0.7" stop-color="#ffbf00" />
+            <stop offset="1" stop-color="#ff9500" />
+        </linearGradient>
+        <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#ff3d00" />
+            <stop offset="0.55" stop-color="#ff9a00" />
+            <stop offset="1" stop-color="#ffe45c" />
+        </linearGradient>
+        <clipPath id="round">
+            <rect x="16" y="16" width="480" height="480" rx="104" />
+        </clipPath>
+    </defs>
+
+    <g clip-path="url(#round)">
+        <rect x="16" y="16" width="480" height="480" fill="url(#bg)" />
+        <rect x="16" y="16" width="480" height="480" fill="url(#glow)" />
+        <!-- flames -->
+        <g fill="url(#flame)">
+            <path d="M120 500 C 100 450, 140 430, 132 392 C 168 420, 182 460, 168 500 Z" />
+            <path d="M200 500 C 176 440, 226 410, 214 360 C 262 398, 276 456, 252 500 Z" />
+            <path d="M292 500 C 270 446, 318 418, 306 372 C 350 408, 360 460, 340 500 Z" />
+            <path d="M372 500 C 356 456, 392 436, 384 402 C 418 428, 426 466, 410 500 Z" />
+        </g>
+    </g>
+
+    <!-- letter F: extrude, outline, gold face, highlight -->
+    <g transform="translate(256 236) skewX(-9) translate(-256 -236)" stroke-linejoin="round">
+        <polygon transform="translate(14 18)" points="158,92 376,92 376,170 254,170 254,212 342,212 342,286 254,286 254,388 158,388"
+            fill="#7a1c00" stroke="#7a1c00" stroke-width="26" />
+        <polygon points="158,92 376,92 376,170 254,170 254,212 342,212 342,286 254,286 254,388 158,388"
+            fill="url(#gold)" stroke="#c44a00" stroke-width="22" />
+        <polygon points="158,92 376,92 376,170 254,170 254,212 342,212 342,286 254,286 254,388 158,388"
+            fill="none" stroke="#fff6a8" stroke-width="5" stroke-opacity="0.8" />
+        <path d="M176 112 L 356 112 L 356 128 L 176 128 Z" fill="#ffffff" fill-opacity="0.45" />
+    </g>
+
+    <rect x="16" y="16" width="480" height="480" rx="104" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="4" />
+</svg>
