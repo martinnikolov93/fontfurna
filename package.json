@@ -1,6 +1,6 @@
 {
     "name": "fontfurna",
-    "version": "1.3.2",
+    "version": "1.3.3",
     "description": "Bitmap font generator",
     "main": "src/main.js",
     "private": true,
@@ -42,7 +42,8 @@
             "icon": "build/icon.ico"
         },
         "portable": {
-            "artifactName": "Fontfurna-${version}-portable.exe"
+            "artifactName": "Fontfurna-${version}-portable.exe",
+            "splashImage": "build/splash.bmp"
         }
     }
 }

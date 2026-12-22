@@ -49,7 +49,7 @@ The settings dialog has Basic and Advanced tabs. **Export settings** saves them 
 
 ## Icon
 
-`build/icon.svg` is the source. `npm run icon` generates `build/icon.png` and `build/icon.ico` from it.
+`build/icon.svg` is the source. `npm run icon` generates `build/icon.png`, `build/icon.ico` and `build/splash.bmp` from it. The portable exe shows the splash while it unpacks, so you can see it is starting.
 
 ## Portable exe
 
