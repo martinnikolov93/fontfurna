@@ -59,6 +59,8 @@ npm run dist
 
 The result is `release/Fontfurna-<version>-portable.exe`: a single file, no installation. The build runs in a temp folder outside the project, because VS Code locks `.asar` files inside an open workspace and electron-builder fails with `EBUSY`.
 
+To keep the exe small and quick to unpack, the build includes only the English Chromium locale and the CommonJS build of PixiJS (no browser/ESM builds, minified copies or source maps), uses maximum compression, and `scripts/after-pack.js` removes the WebGPU shader compiler (`dxcompiler.dll`), which the WebGL preview does not use.
+
 ## Updates
 
 On start, the app checks the latest release at https://github.com/martinnikolov93/fontfurna/releases (the repository must be public). When a newer version exists, a green **⬆ Update to X.Y.Z** button appears at the bottom right. It downloads the new portable exe into the folder of the current one, closes the app, swaps the files and starts the new version; the old exe is deleted. If something goes wrong, a log is written to `%TEMP%\fontfurna-update.log`. Click the version number (`v1.3.0`) to check manually.

@@ -1,6 +1,6 @@
 {
     "name": "fontfurna",
-    "version": "1.3.3",
+    "version": "1.3.4",
     "description": "Bitmap font generator",
     "main": "src/main.js",
     "private": true,
@@ -27,9 +27,18 @@
             "src/**/*",
             "scripts/cli.js",
             "build/icon.png",
-            "package.json"
+            "package.json",
+            "!node_modules/pixi.js/dist/{browser,esm}/**",
+            "!node_modules/@pixi/*/dist/{browser,esm}/**",
+            "!node_modules/{pixi.js,@pixi/*}/dist/cjs/*.min.js",
+            "!node_modules/**/*.{map,d.ts,md,markdown}"
         ],
         "asar": true,
+        "electronLanguages": [
+            "en-US"
+        ],
+        "compression": "maximum",
+        "afterPack": "scripts/after-pack.js",
         "win": {
             "target": [
                 {
