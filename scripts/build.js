@@ -35,9 +35,20 @@ async function build() {
     }
     let built = null;
     for (const exe of exes) {
-        built = path.join(release, exe);
-        fs.copyFileSync(path.join(tmpOut, exe), built);
-        console.log('Built ' + built);
+        const src = path.join(tmpOut, exe);
+        const dest = path.join(release, exe);
+        try {
+            fs.copyFileSync(src, dest);
+            built = dest;
+            console.log('Built ' + dest);
+        } catch (err) {
+            if (err.code !== 'EBUSY' && err.code !== 'EPERM') {
+                throw err;
+            }
+            // Usually that exe is running. Keep the build in the temp folder instead.
+            built = src;
+            console.warn(`${dest} is in use (is it running?), the new exe stays at ${src}`);
+        }
     }
     return built;
 }
